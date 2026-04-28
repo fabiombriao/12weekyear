@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
 import { Profile } from '../types';
@@ -19,6 +19,44 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
+  const pendingInviteTokenRef = useRef<string | null>(null);
+
+  const consumePendingInvite = async (userId: string, userEmail?: string | null) => {
+    if (typeof window === 'undefined') return;
+
+    const pendingToken = window.sessionStorage.getItem('pending-invite-token');
+    if (!pendingToken || pendingInviteTokenRef.current === pendingToken) {
+      return;
+    }
+
+    const pendingEmail = window.sessionStorage.getItem('pending-invite-email');
+    if (
+      pendingEmail &&
+      userEmail &&
+      pendingEmail.trim().toLowerCase() !== userEmail.trim().toLowerCase()
+    ) {
+      return;
+    }
+
+    pendingInviteTokenRef.current = pendingToken;
+
+    try {
+      const { error } = await supabase.rpc('accept_user_invite', {
+        p_token: pendingToken,
+      });
+
+      if (error) {
+        console.error('Error accepting pending invite:', error);
+        return;
+      }
+
+      window.sessionStorage.removeItem('pending-invite-token');
+      window.sessionStorage.removeItem('pending-invite-email');
+      await fetchProfile(userId);
+    } finally {
+      pendingInviteTokenRef.current = null;
+    }
+  };
 
   useEffect(() => {
     let mounted = true;
@@ -33,6 +71,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         
         if (session?.user) {
           await fetchProfile(session.user.id);
+          void consumePendingInvite(session.user.id, session.user.email);
         } else {
           setLoading(false);
         }
@@ -56,6 +95,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         // The auth client holds an internal lock here; a nested request can
         // steal it and leave the session flow stuck.
         void fetchProfile(session.user.id);
+        void consumePendingInvite(session.user.id, session.user.email);
       } else {
         setProfile(null);
         setLoading(false);

@@ -14,6 +14,8 @@
 - M5 Dashboard do Aluno foi fechado no app com score da semana, tendência, streak, ROI acumulado, próximas tarefas, ação de hoje, ciclo resumido, feed de conquistas e atalhos para Plano, Hábitos, ROI e Turma.
 - M6 Dashboard do Treinador foi fechado no app com visão consolidada por turma (RF33), lista ordenável de alunos com score/streak/ROI (RF34), dashboard detalhado do aluno (RF35), filtros por status (RF36), gráfico coletivo de scores semanais (RF37), exportação PDF individual e da turma (RF38-RF39), e fluxo completo de notas privadas com CRUD e tags (RF40).
 - M7 Dashboard do Super Admin foi fechado no app e no schema local com visão global de programas, turmas e alunos ativos, métricas globais, gestão de programas arquiváveis, gestão de turmas, convites de usuário, desativação de perfis e limite de monitor por graduado.
+- `Signup` aceita convite por token, trava o e-mail quando veio do link e conclui a aceitação do convite quando a sessão do novo usuário fica disponível.
+- `/admin` ficou restrito a `SUPER_ADMIN`; `TREINADOR` segue no dashboard próprio.
 - `Plano 12WY` agora cobre ciclo, objetivos, táticas, tarefas, check-ins, score semanal, score acumulado, histórico semanal, visão por dia e a modelagem/UX de objetivos, táticas e tarefas do RF08.
 - `Hábitos` usa `type`, `frequency`, `specific_days`, `target_days`, `streak_reset_on` e `is_paused`.
 - `ROI` usa `baseline_income`, `investment`, `goal_income`, `cycle_id` e `baseline_id`.
